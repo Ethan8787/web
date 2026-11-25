@@ -222,7 +222,7 @@ const Background = ({isPaused}) => {
             dirty = false;
 
             if (!paused) {
-                time += 0.02 * Math.min(dt, 0.1);
+                time += 0.005 * Math.min(dt, 0.1);
             }
 
             gl.uniform1f(uTime, time);
