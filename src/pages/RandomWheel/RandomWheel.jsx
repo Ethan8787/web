@@ -104,18 +104,18 @@ export default function RandomWheel() {
                             value={draft}
                             onChange={(e) => setDraft(e.target.value)}
                             onKeyDown={(e) => e.key === 'Enter' && addItem()}
-                            placeholder="新增選項..."
+                            placeholder="Add option..."
                         />
-                        <button className="add-btn" onClick={addItem} disabled={!draft.trim()}>新增</button>
+                        <button className="add-btn" onClick={addItem} disabled={!draft.trim()}>Add</button>
                     </div>
 
                     <div className="editor-meta">
-                        <span>{total} 個選項</span>
-                        {total < MIN_ITEMS && <span className="editor-hint">至少需 {MIN_ITEMS} 個選項</span>}
+                        <span>{total} items added</span>
+                        {total < MIN_ITEMS && <span className="editor-hint">At least {MIN_ITEMS} options required</span>}
                     </div>
 
                     <ul className="item-list">
-                        {total === 0 && <li className="item-empty">尚未新增選項</li>}
+                        {total === 0 && <li className="item-empty">No options added yet</li>}
                         {items.map((item, i) => (
                             <li key={i} className="item">
                                 <span className="item-dot" style={{background: getColor(i, total)}}/>

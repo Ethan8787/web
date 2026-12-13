@@ -23,7 +23,6 @@ export default function Background() {
             ctx.fillStyle = BASE;
             ctx.fillRect(0, 0, w, h);
 
-            // Grid lines are aligned so that one line always passes through the center
             const startX = (w / 2) % SPACING;
             const startY = (h / 2) % SPACING;
 

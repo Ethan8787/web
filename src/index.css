@@ -1,10 +1,30 @@
-/* ---------- Fonts ---------- */
-@font-face { font-family: 'poppins'; src: url('./assets/fonts/poppins.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: 'jett';    src: url('./assets/fonts/jettt.ttf') format('truetype');   font-weight: 100 900; font-display: swap; }
-@font-face { font-family: 'ubuntu';  src: url('./assets/fonts/ubuntu-mono.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: 'pingfang'; src: url('./assets/fonts/pingfang.ttf') format('truetype'); font-display: swap; }
+@font-face {
+    font-family: 'poppins';
+    src: url('./assets/fonts/poppins.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: swap;
+}
 
-/* ---------- Design tokens ---------- */
+@font-face {
+    font-family: 'jett';
+    src: url('./assets/fonts/jettt.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'ubuntu';
+    src: url('./assets/fonts/ubuntu-mono.ttf') format('truetype');
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: 'pingfang';
+    src: url('./assets/fonts/pingfang.ttf') format('truetype');
+    font-display: swap;
+}
+
 :root {
     --font-main: 'poppins', 'pingfang', sans-serif;
     --font-secondary: 'ubuntu', 'pingfang', sans-serif;
@@ -30,21 +50,35 @@
     --ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* ---------- Reset ---------- */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+*, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
 
-html, body, #root { min-height: 100vh; min-height: 100dvh; }
+html, body, #root {
+    min-height: 100vh;
+    min-height: 100dvh;
+}
 
 body {
     font-family: var(--font-main);
+    background: #0a0d13
 }
 
-::-webkit-scrollbar { display: none; }
+::-webkit-scrollbar {
+    display: none;
+}
 
-/* ---------- Shared page enter animation ---------- */
 @keyframes page-rise {
-    from { opacity: 0; transform: translateY(16px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .page-enter {
@@ -52,5 +86,7 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .page-enter { animation: none; }
+    .page-enter {
+        animation: none;
+    }
 }
