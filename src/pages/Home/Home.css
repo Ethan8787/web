@@ -163,10 +163,10 @@
 
 @media (max-width: 600px) {
     .home {
-        padding: 96px 20px 48px;
+        min-height: calc(100dvh + 96px);
+        padding: 96px 20px 96px;
     }
 
-    /* Avatar + name scale with the width and span it edge to edge */
     .home-intro {
         container-type: inline-size;
     }
