@@ -75,11 +75,25 @@
     animation-delay: calc(0.8s + var(--order) * 0.1s);
 }
 
-.grid25-stat:nth-child(1) { --order: 0; }
-.grid25-stat:nth-child(2) { --order: 1; }
-.grid25-stat:nth-child(3) { --order: 2; }
-.grid25-stat:nth-child(4) { --order: 3; }
-.grid25-restart { --order: 4; }
+.grid25-stat:nth-child(1) {
+    --order: 0;
+}
+
+.grid25-stat:nth-child(2) {
+    --order: 1;
+}
+
+.grid25-stat:nth-child(3) {
+    --order: 2;
+}
+
+.grid25-stat:nth-child(4) {
+    --order: 3;
+}
+
+.grid25-restart {
+    --order: 4;
+}
 
 .grid25-grid {
     display: grid;
@@ -146,7 +160,7 @@
     inset: 0;
     z-index: 1;
     border-radius: inherit;
-    background: rgba(255, 93, 115, 0.55);
+    background: rgba(255, 90, 90, 0.5);
     pointer-events: none;
     animation: grid25-wrong-flash 0.45s ease-out both;
 }
