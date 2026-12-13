@@ -70,62 +70,64 @@ export default function RandomWheel() {
 
     return (
         <main className="wheel-page page-enter">
-            <section className="wheel-box">
-                <div
-                    className="wheel"
-                    style={{
-                        background: getWheelBackground(total),
-                        transform: `rotate(${rotation}deg)`,
-                        transitionDuration: `${SPIN_MS}ms`,
-                    }}
-                >
-                    {items.map((item, i) => (
-                        <div
-                            key={i}
-                            className="wheel-label"
-                            style={{transform: `translateX(-50%) rotate(${i * sliceDeg + sliceDeg / 2}deg)`}}
-                        >
-                            <span>{item}</span>
-                        </div>
-                    ))}
-                </div>
+            <div className="wheel-inner">
+                <section className="wheel-box">
+                    <div
+                        className="wheel"
+                        style={{
+                            background: getWheelBackground(total),
+                            transform: `rotate(${rotation}deg)`,
+                            transitionDuration: `${SPIN_MS}ms`,
+                        }}
+                    >
+                        {items.map((item, i) => (
+                            <div
+                                key={i}
+                                className="wheel-label"
+                                style={{transform: `translateX(-50%) rotate(${i * sliceDeg + sliceDeg / 2}deg)`}}
+                            >
+                                <span>{item}</span>
+                            </div>
+                        ))}
+                    </div>
 
-                <div className="wheel-pointer"/>
-                <button className="spin-btn" onClick={spin} disabled={!canSpin}>SPIN</button>
-            </section>
+                    <div className="wheel-pointer"/>
+                    <button className="spin-btn" onClick={spin} disabled={!canSpin}>SPIN</button>
+                </section>
 
-            <p className="winner">{winner !== null && items[winner]}</p>
+                <p className="winner">{winner !== null && items[winner]}</p>
 
-            <section className="editor">
-                <div className="editor-input">
-                    <input
-                        type="text"
-                        value={draft}
-                        onChange={(e) => setDraft(e.target.value)}
-                        onKeyDown={(e) => e.key === 'Enter' && addItem()}
-                        placeholder="新增選項..."
-                    />
-                    <button className="add-btn" onClick={addItem} disabled={!draft.trim()}>新增</button>
-                </div>
+                <section className="editor">
+                    <div className="editor-input">
+                        <input
+                            type="text"
+                            value={draft}
+                            onChange={(e) => setDraft(e.target.value)}
+                            onKeyDown={(e) => e.key === 'Enter' && addItem()}
+                            placeholder="新增選項..."
+                        />
+                        <button className="add-btn" onClick={addItem} disabled={!draft.trim()}>新增</button>
+                    </div>
 
-                <div className="editor-meta">
-                    <span>{total} 個選項</span>
-                    {total < MIN_ITEMS && <span className="editor-hint">至少需 {MIN_ITEMS} 個選項</span>}
-                </div>
+                    <div className="editor-meta">
+                        <span>{total} 個選項</span>
+                        {total < MIN_ITEMS && <span className="editor-hint">至少需 {MIN_ITEMS} 個選項</span>}
+                    </div>
 
-                <ul className="item-list">
-                    {total === 0 && <li className="item-empty">尚未新增選項</li>}
-                    {items.map((item, i) => (
-                        <li key={i} className="item">
-                            <span className="item-dot" style={{background: getColor(i, total)}}/>
-                            <span className="item-name">{item}</span>
-                            <button className="item-delete" onClick={() => removeItem(i)} aria-label="刪除選項">
-                                ✕
-                            </button>
-                        </li>
-                    ))}
-                </ul>
-            </section>
+                    <ul className="item-list">
+                        {total === 0 && <li className="item-empty">尚未新增選項</li>}
+                        {items.map((item, i) => (
+                            <li key={i} className="item">
+                                <span className="item-dot" style={{background: getColor(i, total)}}/>
+                                <span className="item-name">{item}</span>
+                                <button className="item-delete" onClick={() => removeItem(i)} aria-label="刪除選項">
+                                    ✕
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            </div>
         </main>
     );
 }

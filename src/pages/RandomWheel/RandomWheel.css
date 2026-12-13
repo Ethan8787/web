@@ -1,13 +1,20 @@
 .wheel-page {
     display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 100px 20px 40px;
+}
+
+.wheel-inner {
+    display: flex;
     flex-direction: column;
     align-items: center;
     gap: 12px;
     width: 100%;
-    min-height: 100vh;
-    min-height: 100dvh;
-    max-width: 360px;
-    padding: 100px 20px 40px;
+    max-width: 320px;
 }
 
 .wheel-box {
@@ -104,7 +111,6 @@
     text-align: center;
 }
 
-/* ---------- Editor ---------- */
 .editor {
     display: flex;
     flex-direction: column;
@@ -172,7 +178,6 @@
     color: #f59e0b;
 }
 
-/* ---------- Item list ---------- */
 .item-list {
     display: flex;
     flex-direction: column;
