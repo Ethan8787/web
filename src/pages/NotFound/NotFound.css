@@ -27,7 +27,7 @@
 }
 
 .not-found-home-link {
-    color: #4a90e2;
+    color: #fff;
     text-decoration: none;
     font-weight: bold;
     display: block;
@@ -36,7 +36,7 @@
 }
 
 .not-found-home-link:hover {
-    color: #357bd8;
+    color: #fff;
 }
 
 @media only screen and (max-width: 280px) {

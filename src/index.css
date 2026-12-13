@@ -1,62 +1,57 @@
-@font-face {
-    font-family: 'poppins';
-    src: url('./assets/fonts/poppins.ttf') format('truetype');
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
-}
+/* ---------- Fonts ---------- */
+@font-face { font-family: 'poppins'; src: url('./assets/fonts/poppins.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'jett';    src: url('./assets/fonts/jettt.ttf') format('truetype');   font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'ubuntu';  src: url('./assets/fonts/ubuntu-mono.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'pingfang'; src: url('./assets/fonts/pingfang.ttf') format('truetype'); font-display: swap; }
 
-@font-face {
-    font-family: 'jett';
-    src: url('./assets/fonts/jettt.ttf') format('truetype');
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'ubuntu';
-    src: url('./assets/fonts/ubuntu-mono.ttf') format('truetype');
-    font-weight: 100 900;
-    font-style: normal;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'pinfang';
-    src: url('./assets/fonts/pingfang.ttf') format('truetype');
-    font-weight: normal;
-    font-style: normal;
-    font-display: swap;
-}
-
+/* ---------- Design tokens ---------- */
 :root {
-    --text-color: #bbbbbb;
-    --accent-color: #00FFFF;
-    --font-main: 'poppins', 'pinfang', sans-serif;
-    --font-secondary: 'ubuntu', 'pinfang', sans-serif;
-    --font-third: 'jett', 'pinfang', sans-serif;
-    --font-mono: 'JetBrains Mono', 'Ubuntu Mono', monospace;
+    --font-main: 'poppins', 'pingfang', sans-serif;
+    --font-secondary: 'ubuntu', 'pingfang', sans-serif;
+    --font-third: 'jett', 'pingfang', sans-serif;
+
+    --bg: #000;
+    --bg-surface: #0a0d13;
+    --bg-footer: #0f1218;
+
+    --text: #fff;
+    --text-soft: rgba(255, 255, 255, 0.8);
+    --text-muted: rgba(255, 255, 255, 0.7);
+
+    --blue-line: rgba(130, 160, 210, 0.14);
+    --blue-border: rgba(130, 160, 210, 0.22);
+    --blue-border-strong: rgba(150, 180, 230, 0.45);
+    --blue-fill: rgba(130, 160, 210, 0.1);
+    --blue-fill-strong: rgba(130, 160, 210, 0.16);
+    --blue-text: #7d8aa3;
+    --blue-text-hover: #d9e4f8;
+    --blue-text-active: #eef3ff;
+
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-* {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
+/* ---------- Reset ---------- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body, #root { min-height: 100vh; min-height: 100dvh; }
+
+body {
+    font-family: var(--font-main);
+    background: var(--bg);
 }
 
-html, body {
-    width: 100%;
-    min-height: 100vh;
-    font-family: var(--font-main), sans-serif;
-    background-color: #000000;
+::-webkit-scrollbar { display: none; }
+
+/* ---------- Shared page enter animation ---------- */
+@keyframes page-rise {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
-#root {
-    min-height: 100vh;
+.page-enter {
+    animation: page-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
-::-webkit-scrollbar {
-    width: 6px;
-    display: none;
+@media (prefers-reduced-motion: reduce) {
+    .page-enter { animation: none; }
 }

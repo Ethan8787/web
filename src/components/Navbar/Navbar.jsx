@@ -1,74 +1,38 @@
-import {useEffect, useState} from 'react';
-import {Link, NavLink} from 'react-router-dom';
+import {useEffect, useRef, useState} from 'react';
+import {NavLink} from 'react-router-dom';
+import {GridIcon, HomeIcon, WheelIcon} from './icons.jsx';
 import './Navbar.css';
-import {WheelIcon, HomeIcon, LogoIcon, LinkIcon} from './icons.jsx';
 
-export default function Navbar({isPaused, setIsPaused}) {
-    const [isVisible, setIsVisible] = useState(true);
-    const [lastScrollY, setLastScrollY] = useState(0);
+const NAV_ITEMS = [
+    {to: '/', label: '首頁', Icon: HomeIcon, end: true},
+    {to: '/wheel', label: '轉盤', Icon: WheelIcon},
+    {to: '/grid25', label: '找數字', Icon: GridIcon},
+];
 
+export default function Navbar() {
+    const [hidden, setHidden] = useState(false);
+    const lastY = useRef(0);
+
+    // Hide while scrolling down, show while scrolling up
     useEffect(() => {
-        const controlNavbar = () => {
-            if (typeof window !== 'undefined') {
-                const currentScrollY = window.scrollY;
-                setLastScrollY(prev => {
-                    if (currentScrollY > 50 && currentScrollY > prev) {
-                        setIsVisible(false);
-                    } else {
-                        setIsVisible(true);
-                    }
-                    return currentScrollY;
-                });
-            }
+        const onScroll = () => {
+            const y = window.scrollY;
+            setHidden(y > 50 && y > lastY.current);
+            lastY.current = y;
         };
-        window.addEventListener('scroll', controlNavbar);
-        return () => window.removeEventListener('scroll', controlNavbar);
+        window.addEventListener('scroll', onScroll, {passive: true});
+        return () => window.removeEventListener('scroll', onScroll);
     }, []);
 
     return (
-        <nav className={`navbar ${isVisible ? 'visible' : 'hidden'}`}>
-            <div className="navbar-container">
-                <div className="nav-left">
-                    <Link to="/" className="brand-logo">
-                        <LogoIcon/>
-                    </Link>
-                </div>
-
-                <div className="nav-center">
-                    <div className="nav-dock glass-panel">
-                        <NavLink to="/" end className={({isActive}) => (isActive ? 'nav-item active' : 'nav-item')}>
-                            <HomeIcon/>
-                            <span>首頁</span>
-                        </NavLink>
-                        <NavLink to="/link"
-                                 className={({isActive}) => (isActive ? 'nav-item active' : 'nav-item')}>
-                            <LinkIcon/>
-                            <span>連結</span>
-                        </NavLink>
-                        <NavLink to="/wheel" className={({isActive}) => (isActive ? 'nav-item active' : 'nav-item')}>
-                            <WheelIcon/>
-                            <span>轉盤</span>
-                        </NavLink>
-                    </div>
-                </div>
-
-                <div className="nav-right">
-                    <button
-                        className="nav-control-btn"
-                        onClick={() => setIsPaused(!isPaused)}
-                        title={isPaused ? "播放背景" : "暫停背景"}
-                    >
-                        {isPaused ? (
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M8 5v14l11-7z"/>
-                            </svg>
-                        ) : (
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                                <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
-                            </svg>
-                        )}
-                    </button>
-                </div>
+        <nav className={`navbar${hidden ? ' navbar--hidden' : ''}`}>
+            <div className="nav-dock">
+                {NAV_ITEMS.map(({to, label, Icon, end}) => (
+                    <NavLink key={to} to={to} end={end} className="nav-item">
+                        <Icon/>
+                        <span>{label}</span>
+                    </NavLink>
+                ))}
             </div>
         </nav>
     );

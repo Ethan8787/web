@@ -1,26 +1,13 @@
-footer {
-    position: relative;
-    color: #e0e0e0;
+.footer {
     width: 100%;
-    font-size: 1rem;
-    z-index: 100;
-    background: rgba(255, 255, 255, 0.02);
+    padding: 10px;
+    text-align: center;
+    background: var(--bg-footer);
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
 }
 
-.bottom {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    max-width: 1200px;
-    padding: 10px;
-    margin: 0 auto;
-}
-
-.text-wrapper p {
-    margin: 0;
-    text-align: center;
-    color: var(--text-color);
+.footer p {
+    color: var(--text);
     letter-spacing: 0.5px;
 }

@@ -1,13 +1,9 @@
-import './Footer.css'
+import './Footer.css';
 
 export default function Footer() {
     return (
-        <footer>
-            <div className="bottom">
-                <div className="text-wrapper">
-                    <p>Copyright &copy; 2026 Ethan. All Rights Reserved.</p>
-                </div>
-            </div>
+        <footer className="footer">
+            <p>Copyright &copy; {new Date().getFullYear()} Ethan. All Rights Reserved.</p>
         </footer>
-    )
+    );
 }

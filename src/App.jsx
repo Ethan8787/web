@@ -1,35 +1,40 @@
-import {useState} from 'react';
-import {Route, Routes, useLocation} from 'react-router-dom';
+import {Outlet, Route, Routes} from 'react-router-dom';
 
-import Navbar from './components/Navbar/Navbar.jsx';
 import Background from './components/Background/Background.jsx';
+import Navbar from './components/Navbar/Navbar.jsx';
 import Footer from './components/Footer/Footer.jsx';
 
 import Home from './pages/Home/Home.jsx';
-import Link from './pages/Link/Link.jsx';
+import RandomWheel from './pages/RandomWheel/RandomWheel.jsx';
 import NotFound from './pages/NotFound/NotFound.jsx';
-import RandomWheel from "./pages/RandomWheel/RandomWheel.jsx";
 import './App.css';
+import Grid25 from "./pages/Grid25/Grid25.jsx";
+
+function Layout() {
+    return (
+        <div className="app">
+            <Background/>
+            <Navbar/>
+            <div className="page">
+                <Outlet/>
+            </div>
+            <Footer/>
+        </div>
+    );
+}
 
 export default function App() {
-    const location = useLocation();
-    const isBackgroundOnly = location.pathname === '/background' || location.pathname === '/tutorial-amethyst';
-    const [isPaused, setIsPaused] = useState(false);
-
     return (
-        <div className="App">
-            {!isBackgroundOnly && <Background isPaused={isPaused}/>}
-            {!isBackgroundOnly && <Navbar isPaused={isPaused} setIsPaused={setIsPaused}/>}
-            <div className="page-wrapper">
-                <Routes>
-                    <Route path="/" element={<Home/>}/>
-                    <Route path="/link" element={<Link/>}/>
-                    <Route path="/wheel" element={<RandomWheel/>}/>
-                    <Route path="/background" element={<Background isPaused={isPaused}/>}/>
-                    <Route path="*" element={<NotFound/>}/>
-                </Routes>
-            </div>
-            {!isBackgroundOnly && <Footer/>}
-        </div>
+        <Routes>
+            {/* Background only, no navbar / footer */}
+            <Route path="/background" element={<Background/>}/>
+
+            <Route element={<Layout/>}>
+                <Route path="/" element={<Home/>}/>
+                <Route path="/wheel" element={<RandomWheel/>}/>
+                <Route path="/grid25" element={<Grid25/>}/>
+                <Route path="*" element={<NotFound/>}/>
+            </Route>
+        </Routes>
     );
 }
