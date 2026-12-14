@@ -59,7 +59,7 @@ body {
 @keyframes page-rise {
     from {
         opacity: 0;
-        transform: translateY(16px);
+        transform: translateY(40px);
     }
     to {
         opacity: 1;
@@ -68,7 +68,7 @@ body {
 }
 
 .page-enter {
-    animation: page-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: page-rise 1s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
