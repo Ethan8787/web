@@ -6,29 +6,15 @@
 }
 
 @font-face {
-    font-family: 'jett';
-    src: url('./assets/fonts/jettt.ttf') format('truetype');
+    font-family: 'jetbrainsmono';
+    src: url('./assets/fonts/JetBrainsMono.ttf') format('truetype');
     font-weight: 100 900;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'ubuntu';
-    src: url('./assets/fonts/ubuntu-mono.ttf') format('truetype');
-    font-weight: 100 900;
-    font-display: swap;
-}
-
-@font-face {
-    font-family: 'pingfang';
-    src: url('./assets/fonts/pingfang.ttf') format('truetype');
     font-display: swap;
 }
 
 :root {
-    --font-main: 'poppins', 'pingfang', sans-serif;
-    --font-secondary: 'ubuntu', 'pingfang', sans-serif;
-    --font-third: 'jett', 'pingfang', sans-serif;
+    --font-main: 'poppins', sans-serif;
+    --font-third: 'jetbrainsmono', monospace;
 
     --bg: #000;
     --bg-surface: #0a0d13;

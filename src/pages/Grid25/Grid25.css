@@ -49,7 +49,7 @@
 
 .grid25-stat b {
     display: inline-block;
-    min-width: 2ch;
+    min-width: 3ch;
     font-size: clamp(22px, 4vw, 34px);
     font-weight: 300;
     line-height: 1.2;
@@ -70,7 +70,7 @@
 }
 
 .grid25-stat,
-.grid25-restart {
+.grid25-controls {
     animation: grid25-fade-in 0.6s ease backwards;
     animation-delay: calc(0.8s + var(--order) * 0.1s);
 }
@@ -91,16 +91,23 @@
     --order: 3;
 }
 
-.grid25-restart {
+.grid25-controls {
     --order: 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
 .grid25-grid {
+    --size: 5;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 8px;
+    grid-template-columns: repeat(var(--size), 1fr);
+    gap: clamp(3px, calc(40px / var(--size)), 8px);
     width: min(100%, 520px, calc(100svh - 380px));
     min-width: 260px;
+    container-type: inline-size;
 }
 
 .grid25-cell {
@@ -109,9 +116,9 @@
     place-items: center;
     aspect-ratio: 1;
     overflow: hidden;
-    border-radius: 10px;
+    border-radius: clamp(4px, calc(50cqw / var(--size)), 10px);
     background: var(--cell);
-    font-size: clamp(20px, 6vw, 36px);
+    font-size: calc(100cqw / var(--size) * 0.4);
     font-weight: 300;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
@@ -154,7 +161,6 @@
     animation: grid25-correct-flash 0.5s ease-out both;
 }
 
-/* Wrong */
 .grid25-wrong-flash {
     position: absolute;
     inset: 0;
@@ -170,7 +176,8 @@
 }
 
 .grid25-button {
-    padding: 10px 22px;
+    height: 40px;
+    padding: 0 22px;
     border: 0;
     border-radius: 99px;
     background: var(--cell);
@@ -187,6 +194,55 @@
 
 .grid25-button:active {
     transform: scale(0.95);
+}
+
+.grid25-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 40px;
+    padding: 4px;
+    border-radius: 99px;
+    background: var(--cell);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+}
+
+.grid25-size-step {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--fg);
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s, transform 0.15s, opacity 0.25s;
+}
+
+.grid25-size-step svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+}
+
+.grid25-size-step:hover:not(:disabled) {
+    background: var(--cell-hover);
+    color: var(--accent);
+}
+
+.grid25-size-step:active:not(:disabled) {
+    transform: scale(0.88);
+}
+
+.grid25-size-step:disabled {
+    opacity: 0.25;
+    cursor: default;
 }
 
 .grid25-summary {

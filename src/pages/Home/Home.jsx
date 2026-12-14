@@ -3,6 +3,7 @@
     import youtubeIcon from '../../assets/icons/youtube.svg';
     import instagramIcon from '../../assets/icons/instagram.svg';
     import githubIcon from '../../assets/icons/github.svg';
+    import ScrambleText from './ScrambleText';
     import './Home.css';
 
     const LINKS = [
@@ -10,6 +11,14 @@
         {name: 'Discord', handle: '@ethantw.dev', url: 'https://discord.com/users/840394442275815455', icon: discordIcon},
         {name: 'YouTube', handle: '@EthanTwT', url: 'https://www.youtube.com/channel/UCDiFgkr0I6uAgRlBBPnflNw', icon: youtubeIcon},
         {name: 'Instagram', handle: '@ethantw.dev', url: 'https://www.instagram.com/ethantw.dev/', icon: instagramIcon},
+    ];
+
+    const DESC = [
+        {text: "I'm "},
+        {text: 'Ethan', strong: true},
+        {text: ', a Computer Science student at New Taipei Vocational High School ('},
+        {text: 'NTVS', strong: true},
+        {text: '). Learning Jetpack Compose and Flutter.'},
     ];
 
     export default function Home() {
@@ -24,10 +33,7 @@
                             </h1>
                         </div>
 
-                        <p className="home-desc">
-                            I'm <strong>Ethan</strong>, a Computer Science student at New Taipei Vocational High School (<strong>NTVS</strong>).
-                            Learning Jetpack Compose and Flutter.
-                        </p>
+                        <ScrambleText className="home-desc" parts={DESC} delay={0}/>
                     </header>
 
                     <nav aria-label="Social links">

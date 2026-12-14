@@ -91,7 +91,7 @@
 .home-link-index {
     width: 1.6rem;
     flex-shrink: 0;
-    font-family: var(--font-secondary);
+    font-family: var(--font-third);
     font-size: 0.85rem;
     color: var(--blue-text);
 }
@@ -113,7 +113,7 @@
 }
 
 .home-link-handle {
-    font-family: var(--font-secondary);
+    font-family: var(--font-third);
     font-size: 0.85rem;
     color: var(--blue-text);
 }
@@ -146,6 +146,18 @@
 .home-link:focus-visible {
     outline: 1px solid rgba(170, 200, 250, 0.7);
     outline-offset: 2px;
+}
+
+.scramble-char {
+    position: relative;
+}
+
+.scramble-glyph {
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--blue-text);
+    opacity: 0.85;
 }
 
 @keyframes home-blink {

@@ -48,8 +48,12 @@
     flex-shrink: 0;
 }
 
-/* Label is collapsed until hover */
 .nav-item span {
+    display: flex;
+    align-items: center;
+    height: 100%;
+    line-height: 1.5;
+    padding-top: 2px;
     max-width: 0;
     margin-left: 0;
     overflow: hidden;
@@ -81,7 +85,6 @@
     outline-offset: 2px;
 }
 
-/* Mobile: icons only */
 @media (max-width: 768px) {
     .nav-item:hover {
         padding: 0 10px;
