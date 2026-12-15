@@ -72,7 +72,7 @@
 
 .home-item {
     border-top: 1px solid var(--blue-border);
-    animation: page-rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation: page-rise 1.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: calc(0.15s + var(--i) * 0.08s);
 }
 
