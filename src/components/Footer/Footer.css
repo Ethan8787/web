@@ -7,4 +7,5 @@
 
 .footer p {
     color: var(--text);
+    letter-spacing: 1px;
 }
