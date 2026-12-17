@@ -1,12 +1,13 @@
 import {useEffect, useRef, useState} from 'react';
 import {NavLink} from 'react-router-dom';
-import {GridIcon, HomeIcon, WheelIcon} from './icons.jsx';
+import {GridIcon, HomeIcon, TypingIcon, WheelIcon} from './icons.jsx';
 import './Navbar.css';
 
 const NAV_ITEMS = [
-    {to: '/', label: '首頁', Icon: HomeIcon, end: true},
-    {to: '/wheel', label: '轉盤', Icon: WheelIcon},
-    {to: '/grid25', label: '找數字', Icon: GridIcon},
+    {to: '/', label: 'Home', Icon: HomeIcon, end: true},
+    {to: '/wheel', label: 'Wheel', Icon: WheelIcon},
+    {to: '/grid25', label: 'FindNum', Icon: GridIcon},
+    {to: '/typing', label: 'Typing', Icon: TypingIcon}
 ];
 
 export default function Navbar() {

@@ -9,6 +9,7 @@ import RandomWheel from './pages/RandomWheel/RandomWheel.jsx';
 import NotFound from './pages/NotFound/NotFound.jsx';
 import './App.css';
 import Grid25 from "./pages/Grid25/Grid25.jsx";
+import TypingGame from "./pages/TypingGame/TypingGame";
 
 function Layout() {
     return (
@@ -33,6 +34,7 @@ export default function App() {
                 <Route path="/" element={<Home/>}/>
                 <Route path="/wheel" element={<RandomWheel/>}/>
                 <Route path="/grid25" element={<Grid25/>}/>
+                <Route path="/typing" element={<TypingGame/>}/>
                 <Route path="*" element={<NotFound/>}/>
             </Route>
         </Routes>
