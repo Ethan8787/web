@@ -1,23 +1,12 @@
-import { DEFAULT_CONFIG, MAX_EXTRA_CHARS, WORDS_AHEAD, WORDS_CHUNK } from "../constants.js";
-import { pickWords, randomWords } from "./generate.js";
-import { parseCustomText } from "./text.js";
+import { MAX_EXTRA_CHARS, WORDS_AHEAD, WORDS_CHUNK } from "../constants.js";
+import { randomWords } from "./generate.js";
 
 let nextId = 0;
 
-export function createTest(config, reuseWords) {
-  let words;
-  if (reuseWords) words = reuseWords;
-  else if (config.mode === "time") words = randomWords(WORDS_CHUNK + WORDS_AHEAD);
-  else if (config.mode === "words") words = pickWords(config.words);
-  else {
-    words = parseCustomText(config.customText);
-    if (!words.length) words = parseCustomText(DEFAULT_CONFIG.customText);
-  }
+export function createTest(reuseWords) {
+  const words = reuseWords || randomWords(WORDS_CHUNK + WORDS_AHEAD);
   return { id: ++nextId, initialWords: words.slice(), words, typed: words.map(() => ""), idx: 0, edits: 0 };
 }
-
-export const isLastWord = (test, config) =>
-  config.mode !== "time" && test.idx === test.words.length - 1;
 
 function setTyped(test, value) {
   const typed = test.typed.slice();
@@ -40,10 +29,10 @@ export function backspace(test) {
   return null;
 }
 
-export function nextWord(test, config) {
+export function nextWord(test) {
   let { words, typed } = test;
   const idx = test.idx + 1;
-  if (config.mode === "time" && words.length - idx < WORDS_AHEAD) {
+  if (words.length - idx < WORDS_AHEAD) {
     const more = randomWords(WORDS_CHUNK, words[words.length - 1]);
     words = words.concat(more);
     typed = typed.concat(more.map(() => ""));

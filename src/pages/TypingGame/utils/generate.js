@@ -13,13 +13,3 @@ export function randomWords(count, previous = "") {
   }
   return out;
 }
-
-export function pickWords(count) {
-  if (count > WORDS.length) return randomWords(count);
-  const pool = WORDS.slice();
-  for (let i = 0; i < count; i++) {
-    const j = i + Math.floor(Math.random() * (pool.length - i));
-    [pool[i], pool[j]] = [pool[j], pool[i]];
-  }
-  return pool.slice(0, count);
-}

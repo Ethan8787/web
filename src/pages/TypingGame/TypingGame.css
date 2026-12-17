@@ -16,11 +16,12 @@
   --tg-accent: #82a0d2;
   --tg-error: #ca4754;
   --tg-anim: 200ms;
+  --tg-font-size: 30px;
 }
 
 .typing-game .container {
   width: 100%;
-  max-width: 1300px;
+  max-width: 1500px;
   margin: 0 auto;
   padding: 0 60px;
   display: flex;
@@ -194,26 +195,32 @@
 .typing-game #live-stats {
   display: flex;
   align-items: baseline;
-  gap: 1.14rem;
-  height: 2.6rem;
+  gap: calc(var(--tg-font-size) * 0.6);
+  height: calc(var(--tg-font-size) * 1.4);
   margin-bottom: 8px;
   opacity: 0;
   transition: opacity var(--tg-anim) ease;
+}
+
+.typing-game .live-stat {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--tg-font-size) * 0.2);
 }
 
 .typing-game #live-stats.active {
   opacity: 1;
 }
 
-.typing-game .live-wpm {
-  color: var(--tg-accent);
-  font-size: 1.9rem;
-  font-weight: 400;
+.typing-game .live-stat small {
+  color: var(--tg-text);
+  font-size: calc(var(--tg-font-size) * 0.45);
 }
 
+.typing-game .live-wpm,
 .typing-game .live-progress {
   color: var(--tg-accent);
-  font-size: 1.9rem;
+  font-size: calc(var(--tg-font-size) * 0.95);
   font-weight: 400;
 }
 
@@ -224,9 +231,9 @@
 
 .typing-game #words {
   position: relative;
-  font-size: 1.9rem;
+  font-size: var(--tg-font-size);
   line-height: 1.5;
-  height: calc((1.9rem * 1.5 + 2px) * 3);
+  height: calc((var(--tg-font-size) * 1.5 + 2px) * 4);
   overflow: hidden;
   user-select: none;
   transition: opacity var(--tg-anim) ease;
@@ -621,13 +628,6 @@
   outline: none;
 }
 
-.typing-game .preset-row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-
 .typing-game .chip {
   font-family: var(--font-third);
   font-size: 0.8rem;
@@ -763,18 +763,9 @@
     padding: 16px 0 48px;
   }
 
-  .typing-game #words {
-    font-size: 1.35rem;
-    height: calc((1.35rem * 1.5 + 2px) * 3);
-  }
-
   .typing-game .mode-bar {
     order: 3;
     width: 100%;
-  }
-
-  .typing-game #caret {
-    height: 1.35rem;
   }
 
   .typing-game .res-hero {
@@ -815,10 +806,5 @@
 @media (max-width: 640px) {
   .typing-game #live-stats {
     gap: 0.81rem;
-  }
-
-  .typing-game .live-progress,
-  .typing-game .live-wpm {
-    font-size: 1.35rem;
   }
 }

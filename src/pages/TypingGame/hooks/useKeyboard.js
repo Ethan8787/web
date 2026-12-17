@@ -20,14 +20,6 @@ export default function useKeyboard(options) {
       }
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
-      if (test.viewRef.current === "result") {
-        if ((tag === "BUTTON" || tag === "A") && (e.key === "Enter" || e.key === " ")) return;
-        if (e.key === "Enter" || e.key === "r" || e.key === "R") {
-          e.preventDefault();
-          test.reset(e.key !== "Enter");
-        }
-        return;
-      }
       test.handleTypingKey(e);
     }
     document.addEventListener("keydown", onKeyDown);

@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { ANIM_MAX, ANIM_MIN, ANIM_PRESETS, COLOR_FIELDS } from "../constants.js";
+import { ANIM_MAX, ANIM_MIN, COLOR_FIELDS, FONT_SIZE_MAX, FONT_SIZE_MIN } from "../constants.js";
 import Modal from "./Modal.jsx";
 
-export default function SettingsModal({ open, onClose, settings, setAnim, setColor, reset }) {
+export default function SettingsModal({ open, onClose, settings, setAnim, setFontSize, setColor, reset }) {
   const [draft, setDraft] = useState(null);
+  const [fontDraft, setFontDraft] = useState(null);
   const doneRef = useRef(null);
   const pct = ((settings.anim - ANIM_MIN) / (ANIM_MAX - ANIM_MIN)) * 100;
+  const fontPct = ((settings.fontSize - FONT_SIZE_MIN) / (FONT_SIZE_MAX - FONT_SIZE_MIN)) * 100;
 
   useEffect(() => { if (open) doneRef.current.focus(); }, [open]);
 
@@ -30,13 +32,27 @@ export default function SettingsModal({ open, onClose, settings, setAnim, setCol
           style={{ "--pct": pct + "%" }} aria-valuetext={settings.anim + " milliseconds"}
           onChange={(e) => setAnim(e.target.value)} />
         <div className="range-scale" aria-hidden="true"><span>Instant</span><span>Slow</span></div>
-        <div className="preset-row" role="group" aria-label="Animation speed presets">
-          {ANIM_PRESETS.map(({ label, value }) => (
-            <button key={value} type="button" title={value + " ms"} aria-pressed={settings.anim === value}
-              className={"chip" + (settings.anim === value ? " active" : "")}
-              onClick={() => setAnim(value)}>{label} {value}</button>
-          ))}
+      </div>
+
+      <div className="setting-block">
+        <div className="setting-head">
+          <label htmlFor="s-font-size">Font size</label>
+          <div className="num-field">
+            <input type="number" id="s-font-size-num" min={FONT_SIZE_MIN} max={FONT_SIZE_MAX} step="1" inputMode="numeric"
+              aria-label="Font size in pixels" value={fontDraft ?? settings.fontSize}
+              onChange={(e) => {
+                setFontDraft(e.target.value);
+                if (e.target.value !== "") setFontSize(e.target.value);
+              }}
+              onBlur={() => setFontDraft(null)}
+              onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); e.target.blur(); } }} />
+            <span className="num-unit">px</span>
+          </div>
         </div>
+        <input type="range" id="s-font-size" min={FONT_SIZE_MIN} max={FONT_SIZE_MAX} step="1"
+          value={settings.fontSize} style={{ "--pct": fontPct + "%" }} aria-valuetext={settings.fontSize + " pixels"}
+          onChange={(e) => setFontSize(e.target.value)} />
+        <div className="range-scale" aria-hidden="true"><span>Small</span><span>Large</span></div>
       </div>
 
       {COLOR_FIELDS.map(([key, label]) => (
