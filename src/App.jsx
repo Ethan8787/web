@@ -11,6 +11,7 @@ import './App.css';
 import Grid25 from "./pages/Grid25/Grid25.jsx";
 import TypingGame from "./pages/TypingGame/TypingGame";
 import BlueMatrix from './pages/BlueMatrix/BlueMatrix.jsx';
+import LightClock from './pages/LightClock/LightClock.jsx';
 
 function Layout() {
     return (
@@ -28,8 +29,8 @@ function Layout() {
 export default function App() {
     return (
         <Routes>
-            {/* Background only, no navbar / footer */}
             <Route path="/blue-matrix" element={<BlueMatrix/>}/>
+            <Route path="/light-clock" element={<LightClock/>}/>
 
             <Route element={<Layout/>}>
                 <Route path="/" element={<Home/>}/>

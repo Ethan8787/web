@@ -1,0 +1,204 @@
+/* full screen, so it ignores the site layout */
+.water-clock {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    background: #020516;
+}
+
+.water-clock canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+.wc-gear, .wc-panel {
+    position: fixed;
+    right: 14px;
+    color: #e6eeff;
+    font: 14px/1.4 system-ui, sans-serif;
+}
+
+.wc-gear {
+    top: calc(14px + env(safe-area-inset-top, 0px));
+    width: 40px;
+    height: 40px;
+    padding: 8px;
+    background: none;
+    border: 0;
+    opacity: .5;
+    cursor: pointer;
+    transition: opacity .25s, transform .4s;
+}
+
+.wc-gear:hover, .wc-gear:focus-visible {
+    opacity: 1;
+}
+
+.wc-gear[aria-expanded="true"] {
+    opacity: 1;
+    transform: rotate(180deg);
+}
+
+.wc-panel {
+    top: calc(62px + env(safe-area-inset-top, 0px));
+    width: 250px;
+    box-sizing: border-box;
+    padding: 16px;
+    border-radius: 16px;
+    max-height: calc(100% - 80px);
+    overflow-y: auto;
+    background: rgba(255, 255, 255, .05);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px);
+    transition: opacity .25s, transform .25s, visibility .25s;
+}
+
+.wc-panel.open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.wc-panel label, .wc-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 12px;
+}
+
+.wc-panel button {
+    font: inherit;
+    color: #e6eeff;
+    cursor: pointer;
+    border: 0;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .09);
+    transition: background .2s;
+}
+
+.wc-panel button:hover {
+    background: rgba(255, 255, 255, .18);
+}
+
+.wc-reset {
+    width: 100%;
+    padding: 7px;
+}
+
+.wc-select {
+    width: 132px;
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.wc-select::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
+    transform: translateY(-2px) rotate(45deg);
+    transition: transform .25s;
+}
+
+.wc-select[aria-expanded="true"]::after {
+    transform: translateY(1px) rotate(225deg);
+}
+
+.wc-list {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    opacity: 0;
+    margin: -4px 0 8px;
+    transition: grid-template-rows .3s ease, opacity .25s, visibility .3s;
+}
+
+.wc-list.open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    opacity: 1;
+}
+
+.wc-list > div {
+    overflow: hidden;
+    min-height: 0;
+}
+
+.wc-list button {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 7px 10px;
+    margin-bottom: 3px;
+    background: transparent;
+}
+
+.wc-list i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--c);
+    box-shadow: 0 0 8px var(--c);
+}
+
+.wc-list button[aria-selected="true"] {
+    background: rgba(255, 255, 255, .07);
+}
+
+.wc-panel input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 128px;
+    height: 18px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    touch-action: none;
+    --p: 50%;
+}
+
+.wc-panel input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #8fb6ff var(--p), rgba(255, 255, 255, .16) var(--p));
+}
+
+.wc-panel input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px;
+    height: 14px;
+    margin-top: -5px;
+    border-radius: 50%;
+    background: #eaf2ff;
+    box-shadow: 0 0 8px #8fb6ff;
+}
+
+.wc-panel input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(255, 255, 255, .16);
+}
+
+.wc-panel input[type="range"]::-moz-range-progress {
+    height: 4px;
+    border-radius: 2px;
+    background: #8fb6ff;
+}
+
+.wc-panel input[type="range"]::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    border: 0;
+    border-radius: 50%;
+    background: #eaf2ff;
+}
