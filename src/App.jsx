@@ -10,6 +10,7 @@ import NotFound from './pages/NotFound/NotFound.jsx';
 import './App.css';
 import Grid25 from "./pages/Grid25/Grid25.jsx";
 import TypingGame from "./pages/TypingGame/TypingGame";
+import BlueMatrix from './pages/BlueMatrix/BlueMatrix.jsx';
 
 function Layout() {
     return (
@@ -28,7 +29,7 @@ export default function App() {
     return (
         <Routes>
             {/* Background only, no navbar / footer */}
-            <Route path="/background" element={<Background/>}/>
+            <Route path="/blue-matrix" element={<BlueMatrix/>}/>
 
             <Route element={<Layout/>}>
                 <Route path="/" element={<Home/>}/>

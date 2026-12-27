@@ -43,7 +43,7 @@
     font-weight: 600;
     line-height: 1;
     letter-spacing: -0.04em;
-    color: var(--text);
+    color: #7c9cfe;
     animation: name-reveal 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.4s both;
 }
 
