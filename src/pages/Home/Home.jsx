@@ -3,8 +3,9 @@
     import youtubeIcon from '../../assets/icons/youtube.svg';
     import instagramIcon from '../../assets/icons/instagram.svg';
     import githubIcon from '../../assets/icons/github.svg';
-    import ScrambleText from './ScrambleText';
     import './Home.css';
+    import {useRef} from "react";
+    import ParticleField from './ParticleField';
 
     const LINKS = [
         {name: 'GitHub', handle: '@Ethan8787', url: 'https://github.com/Ethan8787/', icon: githubIcon},
@@ -13,27 +14,40 @@
         {name: 'Instagram', handle: '@ethantw.dev', url: 'https://www.instagram.com/ethantw.dev/', icon: instagramIcon},
     ];
 
-    const DESC = [
-        {text: "I'm "},
-        {text: 'Ethan', strong: true},
-        {text: ', a Computer Science student at New Taipei Vocational High School ('},
-        {text: 'NTVS', strong: true},
-        {text: '). Learning Jetpack Compose and Flutter.'},
-    ];
+    const LEAD = [["I'm "], ['Ethan'], [', a Computer Science student at '], ['New Taipei Vocational High School ('], ['NTVS', 'accent'], [').']];
+    const SUB = [['Learning Jetpack Compose and Flutter.']];
+
+    function LitLine({className, parts, start = 0}) {
+        let i = start;
+        return (
+            <p className={className} aria-label={parts.map(([text]) => text).join('')}>
+                {parts.map(([text, mark], n) => (
+                    <span key={n} aria-hidden="true"
+                          className={mark === 'accent' ? 'lit-accent' : mark ? 'lit-strong' : undefined}>
+                    {[...text].map((ch, k) => (
+                        <span key={k} className="lit-char" style={{'--n': i++}}>{ch}</span>
+                    ))}
+                </span>
+                ))}
+            </p>
+        );
+    }
 
     export default function Home() {
+        const nameRef = useRef(null);
+        const avatarRef = useRef(null);
         return (
             <main className="home">
+                <ParticleField targetRef={nameRef} avatarRef={avatarRef}/>
                 <div className="home-inner">
                     <header className="home-intro">
                         <div className="home-title">
-                            <img className="home-avatar" src={avatarImg} alt="Ethan profile avatar"/>
-                            <h1 className="home-name">
-                                Ethan<span className="home-cursor" aria-hidden="true">_</span>
-                            </h1>
+                            <img ref={avatarRef} className="home-avatar" src={avatarImg} alt="Ethan profile avatar"/>
+                            <h1 ref={nameRef} className="home-name">Ethan</h1>
                         </div>
 
-                        <ScrambleText className="home-desc" parts={DESC} delay={0}/>
+                        <LitLine className="home-lead" parts={LEAD}/>
+                        <LitLine className="home-sub" parts={SUB} start={34}/>
                     </header>
 
                     <nav aria-label="Social links">

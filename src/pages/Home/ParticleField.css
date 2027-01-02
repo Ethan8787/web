@@ -1,0 +1,40 @@
+.home {
+    position: relative;
+    isolation: isolate;
+}
+
+.particle-field {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* 原本的文字保留排版與無障礙，只是看不見 */
+.home-name.is-particle {
+    color: transparent;
+    animation: none;
+    user-select: none;
+}
+
+/* 一開始就隱藏文字，避免字體載入時先閃一下 */
+.home-title .home-name {
+    color: transparent;
+    animation: none;
+}
+
+/* 頭像等粒子聚好後，由左到右柔和地掃出來 */
+.home-title .home-avatar {
+    animation: none;
+    -webkit-mask: linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 250% 100% no-repeat;
+    mask: linear-gradient(90deg, #000 40%, transparent 60%) 100% 0 / 250% 100% no-repeat;
+    transition: -webkit-mask-position 0.8s linear, mask-position 0.8s linear;
+}
+
+.home-title .home-avatar.is-ready {
+    -webkit-mask-position: 0 0;
+    mask-position: 0 0;
+}

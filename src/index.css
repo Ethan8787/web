@@ -14,8 +14,18 @@
 
 :root {
     --font-main: 'poppins', sans-serif;
-    --font-third: 'jetbrainsmono', monospace;
+    --font-secondary: 'jetbrainsmono', monospace;
 
+    --accent: #7c9cfe; /* JS 執行前的預設值 */
+
+    --accent-line: color-mix(in srgb, var(--accent) 14%, transparent);
+    --accent-border: color-mix(in srgb, var(--accent) 22%, transparent);
+    --accent-border-strong: color-mix(in srgb, var(--accent) 45%, transparent);
+    --accent-fill: color-mix(in srgb, var(--accent) 10%, transparent);
+    --accent-fill-strong: color-mix(in srgb, var(--accent) 16%, transparent);
+    --accent-text: color-mix(in srgb, var(--accent) 40%, #8a8a8a);
+    --accent-text-hover: color-mix(in srgb, var(--accent) 20%, #fff);
+    --accent-text-active: color-mix(in srgb, var(--accent) 10%, #fff);
     --bg: #000;
     --bg-surface: #0a0d13;
     --bg-footer: #0f1218;
@@ -23,15 +33,6 @@
     --text: #fff;
     --text-soft: rgba(255, 255, 255, 0.8);
     --text-muted: rgba(255, 255, 255, 0.7);
-
-    --blue-line: rgba(130, 160, 210, 0.14);
-    --blue-border: rgba(130, 160, 210, 0.22);
-    --blue-border-strong: rgba(150, 180, 230, 0.45);
-    --blue-fill: rgba(130, 160, 210, 0.1);
-    --blue-fill-strong: rgba(130, 160, 210, 0.16);
-    --blue-text: #7d8aa3;
-    --blue-text-hover: #d9e4f8;
-    --blue-text-active: #eef3ff;
 
     --ease: cubic-bezier(0.4, 0, 0.2, 1);
 }

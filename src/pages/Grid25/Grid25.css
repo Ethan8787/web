@@ -1,12 +1,11 @@
 .grid25 {
     --bg: var(--bg-surface);
     --fg: #e8eaf0;
-    --dim: var(--blue-text);
-    --accent: #7cf0c9;
-    --cell: #181c26;
-    --cell-hover: #222838;
-    --cell-done: #11141b;
-    --done-text: #2b3140;
+    --dim: var(--accent-text);
+    --cell: rgba(255, 255, 255, 0.03);
+    --cell-hover: rgba(255, 255, 255, 0.07);
+    --cell-done: rgba(0, 0, 0, 0.15);
+    --done-text: rgba(232, 234, 240, 0.15);
 
     min-height: 100vh;
     min-height: 100lvh;
@@ -16,7 +15,7 @@
     width: 100%;
     padding: 110px 20px 64px;
     color: var(--fg);
-    font-family: var(--font-third);
+    font-family: var(--font-secondary);
 }
 
 .grid25,
@@ -118,13 +117,15 @@
     overflow: hidden;
     border-radius: clamp(4px, calc(50cqw / var(--size)), 10px);
     background: var(--cell);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     font-size: calc(100cqw / var(--size) * 0.4);
     font-weight: 300;
     font-variant-numeric: tabular-nums;
     cursor: pointer;
     isolation: isolate;
     touch-action: manipulation;
-    transition: background 0.25s, color 0.4s;
+    transition: background 0.25s, color 0.4s, backdrop-filter 0.4s;
     animation: grid25-cell-in 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) var(--delay, 0s) backwards;
 }
 
@@ -147,6 +148,8 @@
 .grid25-cell.done {
     color: var(--done-text);
     background: var(--cell-done);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     cursor: default;
 }
 
@@ -181,6 +184,8 @@
     border: 0;
     border-radius: 99px;
     background: var(--cell);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     color: var(--fg);
     font: inherit;
     font-size: 14px;
@@ -204,7 +209,8 @@
     padding: 4px;
     border-radius: 99px;
     background: var(--cell);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 .grid25-size-step {

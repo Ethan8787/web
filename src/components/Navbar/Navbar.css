@@ -19,10 +19,11 @@
     gap: 4px;
     padding: 4px;
     border-radius: 50px;
-    border: 1px solid var(--blue-border);
-    background: rgba(10, 13, 19, 0.82);
-    backdrop-filter: blur(6px);
-    -webkit-backdrop-filter: blur(6px);
+    border: 2px solid rgba(255, 255, 255, 0.03);
+    background: rgba(0, 0, 0, 0.1);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     pointer-events: auto;
 }
 
@@ -34,12 +35,12 @@
     padding: 0 10px;
     border: 1px solid transparent;
     border-radius: 50px;
-    color: var(--blue-text);
+    color: rgba(255, 255, 255, 0.55);
     font-size: 0.9rem;
     letter-spacing: 0.04em;
     line-height: 1;
     text-decoration: none;
-    transition: color 0.3s ease, background-color 0.3s ease, border-color 0.3s ease,
+    transition: color 0.3s ease, background-color 0.3s ease,
     padding 0.5s var(--ease);
 }
 
@@ -54,7 +55,7 @@
     align-items: center;
     height: 100%;
     line-height: 1.5;
-    font-family: var(--font-third), monospace;
+    font-family: var(--font-secondary), monospace;
     max-width: 0;
     margin-left: 0;
     overflow: hidden;
@@ -65,8 +66,8 @@
 
 .nav-item:hover {
     padding: 0 14px;
-    color: var(--blue-text-hover);
-    background: var(--blue-fill);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.06);
 }
 
 .nav-item:hover span {
@@ -76,13 +77,13 @@
 }
 
 .nav-item.active {
-    color: var(--blue-text-active);
-    background: var(--blue-fill-strong);
-    border-color: var(--blue-border-strong);
+    color: #fff;
+    background: rgba(255, 255, 255, 0.12);
+    border-color: transparent;
 }
 
 .nav-item:focus-visible {
-    outline: 1px solid rgba(170, 200, 250, 0.7);
+    outline: 1px solid rgba(255, 255, 255, 0.7);
     outline-offset: 2px;
 }
 
