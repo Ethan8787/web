@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday</title>
+    <style>
+        :root {
+            --accent: #7c9cfe;
+            --font-secondary: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background: #01020c;
+        }
+
+        .background {
+            position: fixed;
+            inset: 0;
+            z-index: -2;
+            width: 100%;
+            height: 100lvh;
+            pointer-events: none;
+        }
+
+        .particle-field {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .stage {
+            position: relative;
+            isolation: isolate;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            min-height: 100vh;
+            min-height: 100lvh;
+            padding: 32px;
+        }
+
+        .hero-text {
+            font-family: var(--font-secondary);
+            font-size: clamp(2.8rem, 10vw, 8.5rem);
+            font-weight: 900;
+            line-height: 1.05;
+            letter-spacing: -0.04em;
+            color: transparent;
+            text-align: center;
+            white-space: nowrap;
+            user-select: none;
+            cursor: pointer;
+        }
+
+        .hero-text.is-particle {
+            color: transparent;
+            animation: none;
+            user-select: none;
+        }
+
+        #sky, #fx {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+        }
+        #sky { pointer-events: none; z-index: 0; }
+        #fx { pointer-events: auto; z-index: 10; touch-action: manipulation; cursor: crosshair; }
+
+        .hint {
+            position: fixed;
+            left: 50%;
+            bottom: max(48px, env(safe-area-inset-bottom));
+            transform: translateX(-50%);
+            z-index: 11;
+            font: 500 1rem var(--font-secondary);
+            color: var(--accent);
+            text-align: center;
+            width: max-content;
+            max-width: calc(100% - 32px);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity .6s;
+        }
+        .hint.show { opacity: 1; }
+    </style>
+</head>
+<body>
+    <canvas id="bgCanvas" class="background" aria-hidden="true"></canvas>
+    <main class="stage">
+        <canvas id="particleCanvas" class="particle-field" aria-hidden="true"></canvas>
+        <h1 id="targetText" class="hero-text">Happy Birthday</h1>
+    </main>
+    <canvas id="sky" aria-hidden="true"></canvas>
+    <canvas id="fx" aria-label="Click to launch a firework"></canvas>
+    <div id="hint" class="hint" role="status">Click anywhere to launch a firework</div>
+
+    <script>
+        const STOPS = [
+            [0, '#01020c', '#0a1146', '#7c9cfe'],
+            [5, '#01020c', '#0a1146', '#7c9cfe'],
+            [7, '#070518', '#2a1c5c', '#b08cff'],
+            [10, '#020516', '#0b1c5c', '#55b4ff'],
+            [16, '#020516', '#0b1c5c', '#55b4ff'],
+            [17, '#0e0720', '#3d2058', '#d392e8'],
+            [18, '#1a0a14', '#703422', '#ffa257'],
+            [19, '#0e0720', '#3d2058', '#d392e8'],
+            [20, '#01020c', '#0a1146', '#7c9cfe'],
+            [24, '#01020c', '#0a1146', '#7c9cfe'],
+        ];
+
+        const mix = (a, b, f) => '#' + [1, 3, 5].map(i => {
+            const from = parseInt(a.slice(i, i + 2), 16);
+            const to = parseInt(b.slice(i, i + 2), 16);
+            return Math.round(from + (to - from) * f).toString(16).padStart(2, '0');
+        }).join('');
+
+        function skyNow() {
+            const d = new Date();
+            const h = d.getHours() + d.getMinutes() / 60;
+            const i = STOPS.findIndex(k => k[0] > h);
+            const [h0, ...a] = STOPS[i - 1];
+            const [h1, ...b] = STOPS[i];
+            const [top, low, tint] = a.map((c, n) => mix(c, b[n], (h - h0) / (h1 - h0)));
+            return {top, low, tint};
+        }
+
+        const bgCanvas = document.getElementById('bgCanvas');
+        const bgCtx = bgCanvas.getContext('2d');
+
+        function drawBackground() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const w = bgCanvas.clientWidth;
+            const h = bgCanvas.clientHeight;
+            bgCanvas.width = Math.round(w * dpr);
+            bgCanvas.height = Math.round(h * dpr);
+            bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            const {top, low, tint} = skyNow();
+            document.documentElement.style.setProperty('--accent', tint);
+            const sky = bgCtx.createLinearGradient(0, 0, 0, h);
+            sky.addColorStop(0, mix('#000000', top, 0.6));
+            sky.addColorStop(1, mix('#000000', low, 0.6));
+            bgCtx.fillStyle = sky;
+            bgCtx.fillRect(0, 0, w, h);
+        }
+
+        new ResizeObserver(drawBackground).observe(bgCanvas);
+        drawBackground();
+        setInterval(drawBackground, 60000);
+
+        const rand = (a, b) => a + Math.random() * (b - a);
+
+        function makeSprite(color) {
+            const sprite = document.createElement('canvas');
+            sprite.width = sprite.height = 64;
+            const g = sprite.getContext('2d');
+            const r = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+            r.addColorStop(0, color);
+            r.addColorStop(0.26, color);
+            r.addColorStop(0.44, color + '38');
+            r.addColorStop(1, color + '00');
+            g.fillStyle = r;
+            g.fillRect(0, 0, 64, 64);
+            return sprite;
+        }
+
+        const canvas = document.getElementById('particleCanvas');
+        const target = document.getElementById('targetText');
+        const ctx = canvas.getContext('2d');
+        const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let sprite = makeSprite(skyNow().tint);
+        setInterval(() => sprite = makeSprite(skyNow().tint), 60000);
+        const graySprite = makeSprite('#8a8f99');
+        const pointer = {x: 0, y: 0, active: false};
+        let W = 0;
+        let H = 0;
+        let last = performance.now();
+        let ready = false;
+        let dots = [];
+        let clock = 0;
+        let dim = 1;
+
+        function resize() {
+            const dpr = Math.min(devicePixelRatio || 1, 1.5);
+            W = canvas.clientWidth;
+            H = canvas.clientHeight;
+            canvas.width = W * dpr;
+            canvas.height = H * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function build() {
+            if (!ready) return;
+            const {offsetWidth: w, offsetHeight: h} = target;
+            if (!w || !h) return;
+            const style = getComputedStyle(target);
+            const size = parseFloat(style.fontSize);
+            const pad = Math.ceil(size * 0.4);
+            const mask = document.createElement('canvas');
+            mask.width = w + pad * 2;
+            mask.height = h + pad * 2;
+            const g = mask.getContext('2d', {willReadFrequently: true});
+            g.font = `${style.fontWeight} ${size}px ${style.fontFamily}`;
+            if ('letterSpacing' in g) g.letterSpacing = style.letterSpacing;
+            const name = target.textContent.trim();
+            const m = g.measureText(name);
+            const baseline = pad + (h + m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+            g.fillText(name, pad, baseline);
+
+            const px = g.getImageData(0, 0, mask.width, mask.height).data;
+            const step = Math.max(2, Math.round(size / 30));
+            const next = [];
+            const origin = target.getBoundingClientRect();
+            for (let y = 0; y < mask.height; y += step) {
+                for (let x = 0; x < mask.width; x += step) {
+                    if (px[(y * mask.width + x) * 4 + 3] <= 128) continue;
+                    let p = dots[next.length];
+                    if (!p) {
+                        const sx = rand(0, W) - origin.left;
+                        const sy = rand(0, H) - origin.top;
+                        p = {x: sx, y: sy, sx, sy, vx: 0, vy: 0, k: 0, lit: 0, since: 0, done: false};
+                    }
+                    Object.assign(p, {tx: x - pad, ty: y - pad, size: step * rand(2, 2.8)});
+                    p.dur = 0.5 + 0.5 * Math.min(1, Math.max(0, p.tx / w));
+                    if (calm) Object.assign(p, {x: p.tx, y: p.ty, k: 1, lit: 1, done: true});
+                    next.push(p);
+                }
+            }
+            dots = next;
+            target.classList.add('is-particle');
+        }
+
+		function frame(now) {
+			requestAnimationFrame(frame);
+			const dt = Math.min((now - last) / 1000, 0.033);
+			last = now;
+			clock += dt;
+			ctx.clearRect(0, 0, W, H);
+			ctx.globalCompositeOperation = 'lighter';
+		
+			const box = target.getBoundingClientRect();
+			const mx = pointer.x - box.left;
+			const my = pointer.y - box.top;
+			const damp = Math.exp(-16 * dt);
+			const falloff = 120;
+			const busy = window.fireworksBusy;
+			dim += ((busy ? 0.35 : 1) - dim) * Math.min(1, dt * 4);
+		
+			for (const p of dots) {
+				let influence = 0;
+				if (busy && !calm) {
+					// drift out to a random spot on screen and float there
+					p.rx ??= Math.random();
+					p.ry ??= Math.random();
+					const goalX = p.rx * W - box.left + Math.sin(clock * 0.6 + p.ry * 20) * 14;
+					const goalY = p.ry * H - box.top + Math.cos(clock * 0.5 + p.rx * 20) * 14;
+					const f = 1 - Math.exp(-2.5 * dt);
+					p.x += (goalX - p.x) * f;
+					p.y += (goalY - p.y) * f;
+					// gathering restarts from wherever the particle is now
+					Object.assign(p, {sx: p.x, sy: p.y, vx: 0, vy: 0, k: 0});
+				} else if (p.k < 0) {
+					p.k += dt * 2.5;
+					const f = 1 - Math.exp(-7 * dt);
+					p.x += (p.sx - p.x) * f;
+					p.y += (p.sy - p.y) * f;
+					if (p.k >= 0) Object.assign(p, {sx: p.x, sy: p.y});
+				} else if (p.k < 1) {
+					p.k = Math.min(1, p.k + dt / p.dur);
+					const e = p.k < 0.5 ? 4 * p.k ** 3 : 1 - (2 - 2 * p.k) ** 3 / 2;
+					p.x = p.sx + (p.tx - p.sx) * e;
+					p.y = p.sy + (p.ty - p.sy) * e;
+				} else if (!calm) {
+					let goalX = p.tx;
+					let goalY = p.ty;
+					if (pointer.active) {
+						const dx = p.tx - mx;
+						const dy = p.ty - my;
+						const dist = Math.hypot(dx, dy) || 0.001;
+						const norm = dist / falloff;
+						influence = 1 / (1 + norm * norm);
+						const push = 14 * influence;
+						goalX += (dx / dist) * push;
+						goalY += (dy / dist) * push;
+					}
+					p.vx = (p.vx + (goalX - p.x) * 120 * dt) * damp;
+					p.vy = (p.vy + (goalY - p.y) * 120 * dt) * damp;
+					p.x += p.vx * dt;
+					p.y += p.vy * dt;
+				}
+				p.since = p.k >= 1 ? (p.since || 0) + dt : 0;
+				if (p.since > 0.1 && clock >= 1.3 + 0.8 * (p.dur - 0.5)) p.done = true;
+				p.lit += ((p.done ? 1 : 0) - p.lit) * Math.min(1, dt * 7);
+				const size = p.size * (1 + 0.18 * influence);
+				const x = box.left + p.x - size / 2;
+				const y = box.top + p.y - size / 2;
+				ctx.globalAlpha = 0.22 * (1 - p.lit) * dim;
+				ctx.drawImage(graySprite, x, y, size, size);
+				ctx.globalAlpha = Math.min(1, (0.65 + 0.1 * influence) * p.lit) * dim;
+				ctx.drawImage(sprite, x, y, size, size);
+			}
+		}
+
+        addEventListener('pointermove', e => Object.assign(pointer, {x: e.clientX, y: e.clientY, active: true}));
+        const away = () => {
+            pointer.active = false;
+        };
+        addEventListener('pointerup', e => e.pointerType !== 'mouse' && away());
+        addEventListener('pointercancel', away);
+        document.documentElement.addEventListener('pointerleave', away);
+
+
+        addEventListener('resize', () => {
+            resize();
+            build();
+        });
+        new ResizeObserver(build).observe(target);
+
+        resize();
+        const {fontWeight, fontSize, fontFamily} = getComputedStyle(target);
+        document.fonts.load(`${fontWeight} ${fontSize} ${fontFamily}`, target.textContent)
+            .catch(() => {})
+            .finally(() => {
+                ready = true;
+                build();
+            });
+        document.fonts.addEventListener('loadingdone', build);
+        requestAnimationFrame(frame);
+    </script>
+    <script>
+    (() => {
+
+    "use strict";
+    const $ = id => document.getElementById(id), R = (a = 0, b = 1) => a + Math.random() * (b - a),
+        pick = a => a[Math.random() * a.length | 0], TAU = Math.PI * 2;
+    /* ── 色彩系統 ── */
+    const COL = ['255,255,255', '255,196,84', '255,222,145', '255,132,42', '255,58,48', '170,22,30', '255,105,175', '172,92,255', '62,108,255', '130,200,255', '50,238,228', '72,255,118'];
+    const HUES = [0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11];
+    const cool = c => ({0: 1, 1: 3, 2: 3, 3: 5, 4: 5, 6: 7, 7: 8, 8: 8, 9: 8, 10: 8, 11: 10})[c] ?? 5;
+    /* ── 畫質 ── */
+    const Q = {
+        Low: {max: 2500, n: .55, tr: 6, glow: .6, smoke: 60, sub: .5, dpr: 1},
+        Medium: {max: 4500, n: .8, tr: 9, glow: .85, smoke: 120, sub: .75, dpr: 1.25},
+        High: {max: 6500, n: 1, tr: 13, glow: 1, smoke: 200, sub: 1, dpr: 1.5},
+        Ultra: {max: 9000, n: 1.15, tr: 120, glow: 1.25, smoke: 300, sub: 1.4, dpr: 2}
+    };
+    const S = {wind: 10, density: 1, size: 1, freq: 1, gravity: 1, glow: 1, trail: 1, smoke: 1, speed: 1};
+    let quality = 'Ultra', auto = false, paused = false, load = 1, W, H, sc, wind = 0, clock = 0, flash = 0;
+    /* ── 環境系統 ── */
+    const sky = $('sky'), fx = $('fx'), bg = sky.getContext('2d'), g = fx.getContext('2d');
+    let stars = [];
+
+    function resize() {
+        W = innerWidth;
+        H = innerHeight;
+        sc = Math.min(H / 850, W / 600 + .35);
+        const d = Math.min(devicePixelRatio || 1, Q[quality].dpr);
+        for (const c of [sky, fx]) {
+            c.width = W * d;
+            c.height = H * d;
+            c.getContext('2d').setTransform(d, 0, 0, d, 0, 0)
+        }
+        stars = Array.from({length: W * H / 7000 | 0}, () => [R(0, W), R(0, H * .75), R(.4, 1.4), R(0, TAU), R(.5, 2)]);
+
+    }
+
+    function drawSky() { return; /* HBD background remains visible. */
+        
+        const l = bg.createLinearGradient(0, 0, 0, H);
+        l.addColorStop(0, '#01020a');
+        l.addColorStop(.7, '#081028');
+        l.addColorStop(1, '#1d1a34');
+        bg.fillStyle = l;
+        bg.fillRect(0, 0, W, H);
+        bg.fillStyle = '#cdd8ff';
+        for (const s of stars) {
+            bg.globalAlpha = .22 + .2 * Math.sin(clock * s[4] + s[3]);
+            bg.fillRect(s[0], s[1], s[2], s[2])
+        }
+        bg.globalAlpha = 1;
+    }
+
+    /* ── 光暈與煙霧貼圖（預先產生，避免逐粒子漸層） ── */
+    function sprite(size, paint) {
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        paint(c.getContext('2d'), size / 2);
+        return c
+    }
+
+    function blob(c, x, y, r, rgb, a) {
+        const q = c.createRadialGradient(x, y, 0, x, y, r);
+        q.addColorStop(0, `rgba(${rgb},${a})`);
+        q.addColorStop(.3, `rgba(${rgb},${a * .4})`);
+        q.addColorStop(1, `rgba(${rgb},0)`);
+        c.fillStyle = q;
+        c.fillRect(x - r, y - r, r * 2, r * 2)
+    }
+
+    const GLOW = COL.map(k => sprite(64, (c, h) => blob(c, h, h, h, k, .85)));
+    const PUFF = [0, 1, 2, 3, 4].map(() => sprite(128, (c, h) => {
+        for (let i = 0; i < 22; i++) {
+            const a = R(0, TAU), d = R(0, 32);
+            blob(c, h + Math.cos(a) * d, h + Math.sin(a) * d, R(14, 30), pick(['150,155,170', '195,198,210']), R(.12, .3))
+        }
+    }));
+    /* ── 音效系統 ── */
+    const Sound = {
+        on: false, ac: null, n: 0,
+        init() {
+            if (!this.ac) {
+                const a = this.ac = new (window.AudioContext || window.webkitAudioContext)(), sr = a.sampleRate,
+                    make = (sec, fn, ch = 1) => {
+                        const b = a.createBuffer(ch, sr * sec, sr);
+                        for (let c = 0; c < ch; c++) {
+                            const d = b.getChannelData(c);
+                            for (let i = 0; i < d.length; i++) d[i] = fn(i / d.length)
+                        }
+                        return b
+                    };
+                this.out = a.createDynamicsCompressor();
+                this.out.connect(a.destination);
+                this.echo = a.createConvolver();
+                this.echo.buffer = make(2.8, u => R(-1, 1) * (1 - u) ** 3, 2);
+                const wet = a.createGain();
+                wet.gain.value = .35;
+                this.echo.connect(wet).connect(this.out);
+                let z = 0;
+                this.brown = make(3, () => (z = (z + R(-1, 1) * .06) / 1.012) * 2.2);
+                this.white = make(1, () => R(-1, 1))
+            }
+            this.ac.resume()
+        },
+        hit(buf, t, dur, type, freq, v, att = .006) {
+            if (this.n > 70) return;
+            const a = this.ac, s = a.createBufferSource(), f = a.createBiquadFilter(), k = a.createGain();
+            s.buffer = buf;
+            f.type = type;
+            f.frequency.value = freq;
+            k.gain.setValueAtTime(.0001, t);
+            k.gain.linearRampToValueAtTime(v, t + att);
+            k.gain.exponentialRampToValueAtTime(.0001, t + dur);
+            s.connect(f).connect(k);
+            k.connect(this.out);
+            k.connect(this.echo);
+            this.n++;
+            s.onended = () => {
+                this.n--;
+                k.disconnect()
+            };
+            s.start(t, R(0, buf.duration * .3), dur)
+        },
+        play(kind, size = 1) {
+            if (!this.on || !this.ac || paused) return;
+            const t = this.ac.currentTime, far = R(), v = (1 - far * .6) * Math.min(size, 1.3);
+            if (kind === 'launch') {
+                this.hit(this.brown, t, .28, 'lowpass', 260, .6 * v);
+                this.hit(this.white, t + .05, .9, 'highpass', 3500, .015 * v, .2)
+            } else if (kind === 'boom') {
+                const d = t + .04 + far * .5;
+                this.hit(this.brown, d, .5, 'lowpass', 190, 1.3 * v);
+                this.hit(this.brown, d, 2.2, 'lowpass', 900 - far * 600, .6 * v, .03);
+                this.hit(this.white, d, .07, 'bandpass', 1100, .5 * v * (1 - far), .002)
+            } else for (let i = 0; i < 9; i++) this.hit(this.white, t + R(0, .6), R(.012, .03), 'bandpass', R(1800, 4500), R(.08, .25) * v, .001)
+        }
+    };
+    /* ── 粒子系統（物件池） ── */
+    const HN = 120, free = [], live = [], smoke = [], smokeFree = [], lights = [], rockets = [], queue = [];
+    for (let i = 0; i < 9000; i++) free.push({h: new Float32Array(HN * 2)});
+
+    function spark(x, y, vx, vy, o) {
+        if (live.length >= Q[quality].max * load || !free.length) return;
+        const p = free.pop();
+        p.x = x;
+        p.y = y;
+        p.vx = vx;
+        p.vy = vy;
+        p.ax = 0;
+        p.ay = 0;
+        p.age = 0;
+        p.hn = 0;
+        p.hi = 0;
+        p.tick = 0;
+        p.life = (o.life || 1) * R(.7, 1.25);
+        p.drag = (o.drag ?? 1.5) * R(.9, 1.1);
+        p.mass = R(.8, 1.25);
+        p.gm = (o.gm ?? 1) * R(.85, 1.15);
+        p.size = (o.size || 1.5) * R(.7, 1.3);
+        p.c = o.c ?? 1;
+        p.c2 = o.c2 ?? cool(p.c);
+        p.temp = 1;
+        p.op = 1;
+        p.tr = Math.round((o.tr ?? .7) * R(.7, 1.2) * 10) / 10;
+        p.st = o.st || 0;
+        p.cr = o.cr || 0;
+        p.xs = o.xs || 0;
+        p.gh = o.gh || 0;
+        p.em = o.em || 0;
+        p.mb = o.mb || null;
+        p.gen = o.gen || 0;
+        p.ph = R(0, TAU);
+        live.push(p);
+        return p;
+    }
+
+    function puff(x, y, r, a, life) {
+        if (!S.smoke || smoke.length >= Q[quality].smoke * S.smoke * load) return;
+        const m = smokeFree.pop() || {};
+        m.x = x;
+        m.y = y;
+        m.vx = R(-8, 8);
+        m.vy = R(-10, 4);
+        m.r = r;
+        m.a = a * R(.6, 1.3);
+        m.age = 0;
+        m.life = life * R(.7, 1.4);
+        m.img = pick(PUFF);
+        m.rot = R(0, TAU);
+        m.spin = R(-.1, .1);
+        smoke.push(m);
+    }
+
+    /* ── 爆炸系統 ── */
+    // n 粒子數, r 半徑, d 阻力, l 壽命, g 重力倍率, t 尾跡, s 尺寸
+    const T = [
+        ['peony', '牡丹', 220, 230, 2, 1.8, 1, .45, 1.7],
+        ['chrys', '菊花', 300, 290, 1.8, 2.5, .9, 1.1, 1.4],
+        ['willow', '垂柳', 170, 240, 1.7, 4.6, .85, 1.8, 1.3, {c: 1, em: 3}],
+        ['ring', '環形', 100, 240, 2, 1.9, .7, .5, 2, {shape: 'ring'}],
+        ['double', '雙重環形', 180, 250, 2, 1.9, .7, .5, 1.9, {shape: 'double'}],
+        ['palm', '棕櫚', 12, 270, 1.2, 2.6, 1.3, 1.8, 4, {c: 1, em: 28}],
+        ['brocade', '錦冠', 320, 250, 2, 3.4, .7, 1.5, 1.3, {c: 1, c2: 2, em: 5}],
+        ['cross', '十字', 55, 220, 1.8, 2.2, .6, .6, 2.4, {xs: 1}],
+        ['crackle', '爆裂', 150, 220, 2.2, 1.5, .9, .4, 1.8, {cr: 1, c: 2}],
+        ['strobe', '頻閃', 150, 220, 2.2, 3, .45, .1, 2.2, {st: 1}],
+        ['comet', '彗星', 18, 320, 1.1, 2.4, .7, 2, 3.8, {em: 18}],
+        ['saturn', '土星', 230, 230, 2, 2.2, .6, .45, 1.7, {shape: 'saturn'}],
+        ['star', '星形', 160, 220, 2.3, 2, .4, .35, 2, {shape: 'star'}],
+        ['ghost', '幽靈', 220, 230, 2, 2.8, .5, .35, 1.8, {gh: 1}],
+        ['kamuro', '金冠', 360, 290, 1.6, 5.2, .65, 1.9, 1.2, {c: 1, c2: 3, em: 2.5}],
+        ['multi', '多重爆炸', 9, 230, 1.3, 1.1, .7, .8, 3, {mb: 1}],
+    ];
+    const ids = T.map(t => t[0]);
+
+    function burst(id, x, y, scale = 1, gen = 0, color) {
+        const [, , N, rad, drag, life, gm, tr, size, o = {}] = T[ids.indexOf(id)], q = Q[quality];
+        const c = color ?? o.c ?? pick(HUES), c2 = pick(HUES), multi = Math.random() < .25;
+        const n = Math.max(6, N * (o.mb ? 1 : q.n * S.density * (gen ? .6 : 1)) | 0);
+        const V = rad * drag * scale * S.size * sc, tilt = R(-.5, .5), flat = R(.3, .75), pts = pick([5, 6]),
+            ct = Math.cos(tilt), st = Math.sin(tilt);
+        for (let i = 0; i < n; i++) {
+            let ux, uy, z = 0, col = c, k = R(.94, 1.04);
+            const u = i / n, a = u * TAU;
+            const ball = () => {
+                z = R(-1, 1);
+                const h = Math.sqrt(1 - z * z), b = R(0, TAU);
+                ux = Math.cos(b) * h;
+                uy = Math.sin(b) * h
+            };
+            const ring = (r, f) => {
+                const px = Math.cos(a * f) * r, py = Math.sin(a * f) * r * flat;
+                ux = px * ct - py * st;
+                uy = px * st + py * ct
+            };
+            if (o.shape === 'ring') ring(1, 1);
+            else if (o.shape === 'double') {
+                ring(i % 2 ? 1 : .55, 2);
+                if (i % 2) col = c2
+            } else if (o.shape === 'saturn') {
+                if (i < n * .55) {
+                    ball();
+                    ux *= .45;
+                    uy *= .45
+                } else {
+                    ring(1.15, 1 / .45);
+                    col = c2
+                }
+            } else if (o.shape === 'star') {
+                const e = u * pts * 2, j = e | 0, f = e - j, P = m => {
+                    const an = m * Math.PI / pts - Math.PI / 2, r = m % 2 ? .45 : 1;
+                    return [Math.cos(an) * r, Math.sin(an) * r]
+                }, A = P(j), B = P(j + 1);
+                ux = A[0] + (B[0] - A[0]) * f;
+                uy = A[1] + (B[1] - A[1]) * f
+            } else {
+                ball();
+                if (id === 'palm') {
+                    const an = a + R(-.1, .1);
+                    ux = Math.cos(an);
+                    uy = Math.sin(an) * .8 - .35
+                } else k = o.mb ? R(.7, 1) : R(.75, 1.08);
+                if (multi && i % 3 === 0) col = c2
+            }
+            const depth = 1 + z * .25;
+            spark(x, y, ux * V * k, uy * V * k, {
+                ...o, c: col, c2: o.c2, drag, life: life * (o.mb ? R(.8, 1.2) : 1), gm, tr, size: size * depth, gen,
+                mb: o.mb ? pick(['peony', 'crackle', 'strobe', 'ring', 'willow']) : null
+            });
+        }
+        lights.push({x, y, c, r: rad * scale * sc * 1.5, v: gen ? .45 : 1});
+        if (!gen) {
+            flash = Math.min(1, flash + .5 * scale);
+            Sound.play('boom', scale * S.size)
+        } else Sound.play('crack', .6);
+        for (let i = 0; i < (gen ? 3 : 14) * q.sub; i++) puff(x + R(-70, 70) * scale * sc, y + R(-70, 70) * scale * sc, R(30, 70) * sc * scale, .16, R(4, 8));
+    }
+
+    /* ── 火花與二次爆炸 ── */
+    function secondary(p) {
+        const q = Q[quality];
+        if (p.mb && p.gen < 1) burst(p.mb, p.x, p.y, R(.3, .48), p.gen + 1, pick(HUES));
+        else if (p.cr && p.gen < 2) {
+            for (let i = 0, n = 5 * q.sub; i < n; i++) {
+                const a = R(0, TAU), v = R(40, 190) * sc;
+                spark(p.x, p.y, Math.cos(a) * v, Math.sin(a) * v, {
+                    c: pick([0, 2, p.c]),
+                    life: R(.15, .55),
+                    drag: 3.5,
+                    size: R(.8, 1.8),
+                    tr: .15,
+                    st: 1,
+                    gen: p.gen + 1,
+                    cr: Math.random() < .08
+                })
+            }
+            if (Math.random() < .06) {
+                lights.push({x: p.x, y: p.y, c: 2, r: 45, v: .5});
+                Sound.play('crack', .7)
+            }
+        }
+    }
+
+    function step(dt) {
+        clock += dt;
+        wind = S.wind + Math.sin(clock * .13) * 12 + Math.sin(clock * .047 + 2) * 9;
+        const G = 95 * S.gravity * sc;
+        for (let i = live.length - 1; i >= 0; i--) {
+            const p = live[i];
+            p.age += dt;
+            const u = p.age / p.life;
+            const k = p.drag / p.mass;
+            p.ax = (wind * .7 - p.vx) * k;
+            p.ay = -p.vy * k + G * p.gm;
+            p.vx += p.ax * dt;
+            p.vy += p.ay * dt;
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.temp = Math.max(0, 1 - u * u);
+            p.op = Math.min(1, (1 - u) * 2.5);
+            if (++p.tick >= 4) {
+                p.tick = 0;
+                p.h[p.hi * 2] = p.x;
+                p.h[p.hi * 2 + 1] = p.y;
+                p.hi = (p.hi + 1) % HN;
+                if (p.hn < HN) p.hn++
+            }
+            if (p.em && u < .8 && Math.random() < p.em * dt * Q[quality].sub) spark(p.x, p.y, p.vx * .1 + R(-12, 12), p.vy * .1 + R(-12, 12), {
+                c: Math.random() < .2 ? 0 : 2,
+                c2: 3,
+                life: R(.3, 1.1),
+                drag: 2.5,
+                gm: .4,
+                size: R(.5, 1),
+                tr: .1,
+                gen: 2,
+                st: Math.random() < .3
+            });
+            if (p.xs && u > .42) {
+                p.xs = 0;
+                const b = Math.atan2(p.vy, p.vx) + Math.PI / 4, v = 150 * sc;
+                for (let j = 0; j < 4; j++) spark(p.x, p.y, Math.cos(b + j * TAU / 4) * v, Math.sin(b + j * TAU / 4) * v, {
+                    c: p.c,
+                    life: .8,
+                    drag: 2,
+                    size: 1.5,
+                    tr: .6,
+                    gen: 2
+                });
+                lights.push({x: p.x, y: p.y, c: 0, r: 25, v: .4});
+                if (Math.random() < .1) Sound.play('crack', .5);
+                p.age = p.life
+            }
+            if (u >= 1 || p.y > H + 20 || (!p.mb && u > .7 && Math.random() < dt * .25)) {
+                if (u >= .8) secondary(p);
+                p.mb = null;
+                free.push(p);
+                live[i] = live[live.length - 1];
+                live.pop()
+            }
+        }
+        for (let i = rockets.length - 1; i >= 0; i--) {
+            const r = rockets[i];
+            r.t += dt;
+            const burn = r.t < r.fuel;
+            r.vy += (G * 1.5 - (burn ? r.th : 0)) * -0 + (G * 1.5 - (burn ? r.th + G * 1.5 : 0)) * dt;
+            r.vx += (R(-60, 60) + (wind - r.vx) * .15) * dt;
+            r.x += r.vx * dt;
+            r.y += r.vy * dt;
+            if (Math.random() < dt * (burn ? 110 : 25)) spark(r.x, r.y, R(-25, 25) - r.vx * .2, R(30, 120) * (burn ? 1 : .3), {
+                c: pick([0, 1, 2, 3]),
+                c2: 5,
+                life: R(.2, .7),
+                drag: 2,
+                size: burn ? 1.6 : .8,
+                tr: .3,
+                gen: 2
+            });
+            if (burn && Math.random() < dt * 22) puff(r.x, r.y + 8, R(7, 14), .13, R(2, 3.5));
+            if (r.y <= r.ty || (!burn && r.vy > -25)) {
+                rockets.splice(i, 1);
+                burst(r.id, r.x, r.y, r.s)
+            }
+        }
+        for (let i = smoke.length - 1; i >= 0; i--) {
+            const m = smoke[i];
+            m.age += dt;
+            m.vx += (wind - m.vx) * .6 * dt;
+            m.vy *= 1 - .5 * dt;
+            m.x += m.vx * dt;
+            m.y += m.vy * dt;
+            m.r += 9 * dt;
+            m.rot += m.spin * dt;
+            if (m.age > m.life) {
+                smokeFree.push(m);
+                smoke[i] = smoke[smoke.length - 1];
+                smoke.pop()
+            }
+        }
+        for (let i = lights.length - 1; i >= 0; i--) if ((lights[i].v -= dt * 2.6) <= 0) lights.splice(i, 1);
+        flash *= Math.exp(-dt * 7);
+        for (let i = queue.length - 1; i >= 0; i--) if ((queue[i].t -= dt) <= 0) {
+            queue[i].f();
+            queue.splice(i, 1)
+        }
+        show(dt);
+    }
+
+    /* ── 火箭系統 ── */
+    let selected = 'random';
+
+    function launch(tx, ty, id, s) {
+        if (rockets.length > 40) return;
+        id = id || (selected === 'random' ? pick(ids) : selected);
+        tx ??= R(.1, .9) * W;
+        ty ??= R(.12, .5) * H;
+        s ??= R(.65, 1.15);
+        const x = tx + (s === 1 && id === 'chrys' ? 0 : R(-.08, .08) * W), y = H - 25, G = 95 * S.gravity * sc * 1.5, D = Math.max(40, y - ty),
+            fuel = R(.4, .55);
+        const v = G * (-.35 + Math.sqrt(.1225 + 2 * D / G)) * R(1, 1.05);
+        rockets.push({x, y, vx: (tx - x) / (v / G + fuel), vy: -v * .55, th: v * .45 / fuel, fuel, t: 0, ty, id, s});
+        Sound.play('launch', s);
+    }
+
+    function show() {}
+
+    /* ── 狀態：有煙火時文字散開，全部結束後聚合並顯示提示 ── */
+    const hint = $('hint');
+    let introPending = true, hintTimer = 0;
+    window.fireworksBusy = true;
+
+    function updateBusy() {
+        const busy = introPending || rockets.length > 0 || live.length > 0;
+        if (busy === window.fireworksBusy) return;
+        window.fireworksBusy = busy;
+        clearTimeout(hintTimer);
+        hint.classList.toggle('show', !busy);
+        if (!busy) hintTimer = setTimeout(() => hint.classList.remove('show'), 5000);
+    }
+
+    /* ── 渲染：Trail、Glow、Core 三層分開 ── */
+    const TRAIL_ALPHA_LEVELS = 16;
+    const bins = Array.from({length: COL.length * TRAIL_ALPHA_LEVELS}, () => []);
+
+    function colorOf(p) {
+        const u = p.age / p.life;
+        if (p.gh) return u < .45 ? 8 : p.c;
+        return u < .08 ? 0 : u > .68 ? p.c2 : p.c
+    }
+
+    function render() {
+        drawSky();
+        g.globalCompositeOperation = 'source-over';
+        g.clearRect(0, 0, W, H);
+        for (const m of smoke) {
+            const a = m.a * Math.min(1, m.age * 2) * (1 - m.age / m.life) * Math.min(1.5, S.smoke);
+            g.save();
+            g.translate(m.x, m.y);
+            g.rotate(m.rot);
+            g.globalAlpha = a;
+            g.drawImage(m.img, -m.r, -m.r, m.r * 2, m.r * 2);
+            g.restore();
+            for (const l of lights) {
+                const d = Math.hypot(l.x - m.x, l.y - m.y);
+                if (d < l.r * 1.5) {
+                    g.globalCompositeOperation = 'lighter';
+                    g.globalAlpha = a * l.v * (1 - d / (l.r * 1.5));
+                    g.drawImage(GLOW[l.c], m.x - m.r, m.y - m.r, m.r * 2, m.r * 2);
+                    g.globalCompositeOperation = 'source-over'
+                }
+            }
+        }
+        g.globalCompositeOperation = 'lighter';
+        g.lineCap = 'round';
+        for (const b of bins) b.length = 0;
+        const maxT = Q[quality].tr * S.trail * (load < .7 ? .6 : 1);
+        for (const p of live) {
+            const speed = Math.min(1.3, .55 + Math.hypot(p.vx, p.vy) / 250);
+            const len = Math.min(p.hn, HN - 1, maxT * p.tr * speed | 0);
+            if (len < 1) continue;
+            const ci = colorOf(p);
+            const fade = p.gh && p.age < p.life * .45 ? 0 : p.op * p.temp;
+            let x = p.x, y = p.y;
+            for (let j = 1; j <= len; j++) {
+                const k = (p.hi - j + HN) % HN, nx = p.h[k * 2], ny = p.h[k * 2 + 1];
+                const tail = 1 - (j - 1) / len;
+                const alpha = fade * Math.pow(tail, 1.35);
+                const level = Math.max(0, Math.min(TRAIL_ALPHA_LEVELS - 1, Math.ceil(alpha * TRAIL_ALPHA_LEVELS) - 1));
+                if (level >= 0) bins[ci * TRAIL_ALPHA_LEVELS + level].push(x, y, nx, ny);
+                x = nx;
+                y = ny
+            }
+        }
+        bins.forEach((b, i) => {
+            if (!b.length) return;
+            const ci = i / TRAIL_ALPHA_LEVELS | 0;
+            const al = i % TRAIL_ALPHA_LEVELS;
+            g.strokeStyle = `rgb(${COL[ci]})`;
+            g.globalAlpha = (al + 1) / TRAIL_ALPHA_LEVELS * .85;
+            g.lineWidth = 1.2;
+            g.beginPath();
+            for (let j = 0; j < b.length; j += 4) {
+                g.moveTo(b[j], b[j + 1]);
+                g.lineTo(b[j + 2], b[j + 3])
+            }
+            g.stroke()
+        });
+        const gl = Q[quality].glow * S.glow;
+        for (const p of live) {
+            let a = p.op * (.35 + .65 * p.temp);
+            const u = p.age / p.life;
+            if (p.st || (p.gh && u > .45)) a *= Math.sin(clock * R(22, 34) + p.ph * 7) > .35 ? 1.3 : .08;
+            else if (p.gh) a *= .25; else if (u > .6) a *= R(.5, 1.2);
+            const ci = colorOf(p), s = p.size * (.5 + .5 * p.temp), gs = s * 9 * gl;
+            if (gl && p.gen < 2) {
+                g.globalAlpha = Math.min(1, a * .3 * gl);
+                g.drawImage(GLOW[ci], p.x - gs / 2, p.y - gs / 2, gs, gs)
+            }
+            g.globalAlpha = Math.min(1, a);
+            g.fillStyle = p.temp > .75 ? '#fff8e8' : `rgb(${COL[ci]})`;
+            g.fillRect(p.x - s / 2, p.y - s / 2, s, s);
+        }
+        for (const r of rockets) {
+            const hot = r.vy > -110, s = hot ? 55 : 28;
+            g.globalAlpha = R(.6, 1);
+            g.drawImage(GLOW[hot ? 0 : 3], r.x - s / 2, r.y - s / 2, s, s);
+            g.fillStyle = '#fff';
+            g.fillRect(r.x - 1.5, r.y - 1.5, 3, 3)
+        }
+        for (const l of lights) {
+            g.globalAlpha = Math.min(1, l.v * l.v * .45 * S.glow);
+            g.drawImage(GLOW[l.c], l.x - l.r, l.y - l.r, l.r * 2, l.r * 2)
+        }
+        g.globalAlpha = flash * .05;
+        g.fillStyle = '#cfd6ff';
+        g.fillRect(0, 0, W, H);
+        g.globalAlpha = 1;
+    }
+
+    /* ── 動畫控制：固定時間步長 ── */
+    const STEP = 1 / 120;
+    let last = performance.now(), acc = 0, fps = 60, statT = 0;
+
+    function frame(now) {
+        const dt = Math.min(.1, (now - last) / 1000);
+        last = now;
+        if (dt > 0) fps += (1 / dt - fps) * .05;
+        if (!paused) {
+            acc += dt * S.speed;
+            let n = 0;
+            while (acc >= STEP && n++ < 24) {
+                step(STEP);
+                acc -= STEP
+            }
+            if (n >= 24) acc = 0
+        }
+        updateBusy();
+        render();
+        if ((statT += dt) > .4) {
+            statT = 0;
+            load = fps < 42 ? Math.max(.4, load - .1) : Math.min(1, load + .04);
+        }
+        requestAnimationFrame(frame);
+    }
+
+    const mouse = {x: 0, y: 0, in: false};
+
+    fx.addEventListener('pointerdown', e => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        launch(mouse.x, Math.min(mouse.y, H * .8), 'chrys', R(.8, 1.1));
+    });
+
+    fx.addEventListener('pointermove', e => {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+        mouse.in = e.pointerType === 'mouse';
+    });
+
+    fx.addEventListener('pointerleave', () => mouse.in = false);
+
+    document.addEventListener('visibilitychange', () => {
+        last = performance.now();
+        acc = 0;
+    });
+
+    addEventListener('resize', resize);
+    resize();
+    requestAnimationFrame(frame);
+
+
+        setTimeout(() => {
+            launch(W / 2, H / 2, 'chrys', 1);
+            introPending = false;
+        }, 500);
+    })();
+    </script>
+</body>
+</html>

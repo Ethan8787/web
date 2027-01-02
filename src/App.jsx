@@ -31,6 +31,7 @@ export default function App() {
         <Routes>
             <Route path="/blue-matrix" element={<BlueMatrix/>}/>
             <Route path="/light-clock" element={<LightClock/>}/>
+            <Route path="/bg" element={<Background/>}/>
 
             <Route element={<Layout/>}>
                 <Route path="/" element={<Home/>}/>
